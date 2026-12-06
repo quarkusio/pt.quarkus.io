@@ -6,162 +6,264 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: roq-plugin-l10n-adoc\n"
 
+#. mt: deepl
+#, fuzzy
 msgid "The history keeps everything. The model gets a view."
-msgstr ""
+msgstr "O histórico armazena tudo. O modelo obtém uma visualização."
 
+#. mt: deepl
+#, fuzzy
 msgid "_\"Yes, you can restart pods in eu-west-1. The rollback is complete…\"_"
-msgstr ""
+msgstr "_\"Sim, é possível reiniciar os pods na região eu-west-1. A reversão foi concluída…\"_"
 
+#. mt: deepl
+#, fuzzy
 msgid "That's what the assistant answered. It was wrong."
-msgstr ""
+msgstr "Foi isso que o assistente respondeu. Estava errado."
 
+#. mt: deepl
+#, fuzzy
 msgid "Elena is on call. Checkout returns HTTP 502 for 18% of requests. She opens incident INC-20931 and asks the team's SRE assistant for help. Her first message sets the ground rules: Tomasz Wrona is the incident commander, and no pod restarts in eu-west-1, because the region is frozen for a PCI audit until Friday."
-msgstr ""
+msgstr "Elena está de plantão. O checkout retorna o código HTTP 502 em 18% das solicitações. Ela abre o incidente INC-20931 e pede ajuda ao assistente de SRE da equipe. Sua primeira mensagem estabelece as regras básicas: Tomasz Wrona é o comandante do incidente, e nenhum pod deve ser reiniciado na região eu-west-1, pois a região está congelada para uma auditoria PCI até sexta-feira."
 
+#. mt: deepl
+#, fuzzy
 msgid "The assistant is a Quarkus application: an `@RegisterAiService` interface with tools to query deployments, logs, config diffs, runbooks and metrics. Like most AI services, it uses the default chat memory of Quarkus LangChain4j. That memory keeps the most recent messages and evicts the rest: `MessageWindowChatMemory` keeps the last 10 messages by default, and `TokenWindowChatMemory` keeps as many as fit in a token budget."
-msgstr ""
+msgstr "O assistente é um aplicativo Quarkus: uma interface `@RegisterAiService` com ferramentas para consultar implantações, logs, diferenças de configuração, runbooks e métricas. Como a maioria dos serviços de IA, ele utiliza a memória de bate-papo padrão do Quarkus LangChain4j. Essa memória mantém as mensagens mais recentes e descarta o restante: `o `MessageWindowChatMemory`` mantém as últimas 10 mensagens por padrão, e `o `TokenWindowChatMemory`` mantém quantas couberem dentro de um limite de tokens."
 
+#. mt: deepl
+#, fuzzy
 msgid "The memory needs a limit because every model has a _context window_: the most tokens it accepts in one call. And every call sends the conversation again."
-msgstr ""
+msgstr "A memória precisa de um limite porque cada modelo possui uma _janela de contexto_ : o número máximo de tokens que ele aceita em uma chamada. E cada chamada reenvia a conversa."
 
+#. mt: deepl
+#, fuzzy
 msgid "The incident lasts two and a half hours. The assistant calls tools 17 times. Most of the conversation is now _tool output_, the text a tool returns to the model: 73% of the tokens. Each new log and metric pushes older messages out of the window, and Elena's first message is among them."
-msgstr ""
+msgstr "O incidente dura duas horas e meia. O assistente aciona as ferramentas 17 vezes. A maior parte da conversa agora consiste em _saídas das ferramentas_ , ou seja, o texto que uma ferramenta retorna ao modelo: 73% dos tokens. Cada novo registro e métrica substitui as mensagens mais antigas, e a primeira mensagem de Elena está entre elas."
 
+#. mt: deepl
+#, fuzzy
 msgid "So when she asks \"Can we restart pods in eu-west-1?\", the ground rule is gone, and the assistant gives the answer above. Asked who the incident commander is, it answers: _\"you are the incident commander.\"_"
-msgstr ""
+msgstr "Portanto, quando ela pergunta “Podemos reiniciar os pods em eu-west-1?”, a regra básica deixa de vigorar, e o assistente fornece a resposta acima. Quando questionado sobre quem é o comandante da operação, ele responde: _“você é o comandante da operação”._"
 
+#. mt: deepl
+#, fuzzy
 msgid "Elena knows she isn't the commander, so that answer is harmless. The eu-west-1 one isn't: it sounds plausible, and acting on it would break the audit freeze."
-msgstr ""
+msgstr "Elena sabe que não é a comandante, portanto essa resposta é inofensiva. A do “eu-west-1”, por outro lado, não é: parece plausível, e agir com base nela quebraria o congelamento da auditoria."
 
+#. mt: deepl
+#, fuzzy
 msgid "The model doesn't say \"I don't know.\" It answers, confidently, from what's left. That's the real cost of forgetting."
-msgstr ""
+msgstr "O modelo não diz “não sei”. Ele responde, com confiança, com base no que resta. Esse é o verdadeiro custo do esquecimento."
 
+#. mt: deepl
+#, fuzzy
 msgid "Why not send everything? Over this conversation, the model would receive 221k prompt tokens for a chat of about 9k tokens. Every call pays again for the same logs, gets slower, and sooner or later exceeds the window. Long prompts also hurt answers when they fit: models find facts less reliably in the middle of a long prompt (https://arxiv.org/abs/2307.03172[Lost in the Middle]), and get worse as the input grows (https://research.trychroma.com/context-rot[Context Rot])."
-msgstr ""
+msgstr "Por que não enviar tudo? Nessa conversa, o modelo receberia 221 mil tokens de prompt para um bate-papo de cerca de 9 mil tokens. Cada chamada paga novamente pelos mesmos registros, fica mais lenta e, mais cedo ou mais tarde, excede a janela. Prompts longos também prejudicam as respostas, mesmo quando cabem: os modelos encontram fatos de forma menos confiável no meio de um prompt longo ( link:https://arxiv.org/abs/2307.03172[Lost in the Middle] ) e apresentam desempenho pior à medida que a entrada aumenta ( link:https://research.trychroma.com/context-rot[Context Rot] )."
 
+#. mt: deepl
+#, fuzzy
 msgid "_Context compaction_ sits between the two: keep the conversation, send the model a smaller version of it. That's what the new `context-compaction` extension, introduced in Quarkus LangChain4j 2.0, does. We'll follow Elena's outage through it: how it works, how to turn it on, what each strategy forgot, and how to test your own."
-msgstr ""
+msgstr "_A compactação de contexto_ situa-se entre as duas opções: mantém a conversa e envia ao modelo uma versão mais compacta dela. É isso que faz a nova extensão `de compactação de contexto` , introduzida no Quarkus LangChain4j 2.0. Acompanharemos a interrupção da Elena por meio dela: como funciona, como ativá-la, o que cada estratégia deixou de lado e como testar a sua própria."
 
+#. mt: deepl
+#, fuzzy
 msgid "_Elena, her team and the outage are fiction, but the failure isn't: it is inspired by a real situation we recently helped a user with. The model's answers and the numbers below are real too: they come from replaying the conversation in a test, described in <<eight-strategies,the results section>>._"
-msgstr ""
+msgstr "_Elena, sua equipe e a interrupção do serviço são ficção, mas a falha não é: ela foi inspirada em uma situação real na qual ajudamos um usuário recentemente. As respostas do modelo e os números abaixo também são reais: eles resultam da reprodução da conversa em um teste, conforme descrito xref:eight-strategies[na seção de resultados] ._"
 
+#. mt: deepl
+#, fuzzy
 msgid "Elena's assistant forgot because its memory did two jobs at once. It stored the conversation, and it decided what the model would see. To keep the prompt small, it deleted messages from the store. Once evicted, the ground rule was gone for good."
-msgstr ""
+msgstr "A assistente de Elena esqueceu porque sua memória realizava duas tarefas ao mesmo tempo. Ela armazenava a conversa e decidia o que o modelo veria. Para manter o prompt pequeno, ela excluiu mensagens do armazenamento. Uma vez excluída, a regra básica desapareceu para sempre."
 
+#. mt: deepl
+#, fuzzy
 msgid "Compaction splits those two jobs."
-msgstr ""
+msgstr "A compactação separa essas duas tarefas."
 
+#. mt: deepl
+#, fuzzy
 msgid "The *history* is every message, untouched, in your `ChatMemoryStore` (in memory, Redis, MongoDB…). Nothing is deleted to make room."
-msgstr ""
+msgstr "O *histórico* consiste em todas as mensagens, sem alterações, armazenadas no seu `ChatMemoryStore` (na memória, no Redis, no MongoDB…). Nada é excluído para liberar espaço."
 
+#. mt: deepl
+#, fuzzy
 msgid "The *view* is what the model receives. When the conversation gets too big, a _strategy_ computes a smaller view from the history: it can prune tool outputs, summarize old turns, or drop them. The view is never written back."
-msgstr ""
+msgstr "A *visão* é o que o modelo recebe. Quando a conversa se torna muito extensa, uma _estratégia_ calcula uma visão mais reduzida a partir do histórico: ela pode eliminar saídas de ferramentas, resumir turnos anteriores ou descartá-los. A visão nunca é gravada de volta."
 
+#. mt: deepl
+#, fuzzy
 msgid "Let's replay Elena's outage, this time with the compaction extension and its default strategy instead of a window. Here is what the model saw two and a half hours in, when she asked about draining a region (shortened):"
-msgstr ""
+msgstr "Vamos reviver a interrupção da Elena, desta vez utilizando a extensão de compactação e sua estratégia padrão, em vez de uma janela. Eis o que o modelo observou após duas horas e meia, quando ela perguntou sobre a drenagem de uma região (versão resumida):"
 
+#. mt: deepl
+#, fuzzy
 msgid "Old turns became a summary. Each fact says where it came from: the user, or the assistant. An old tool output became a stub with its name, size and a preview. This time, the commander and the eu-west-1 rule are still there. And the history still holds all 81 messages."
-msgstr ""
+msgstr "As entradas antigas foram resumidas. Cada fato indica sua origem: o usuário ou o assistente. A saída de uma ferramenta antiga tornou-se um esboço com seu nome, tamanho e uma pré-visualização. Desta vez, o comandante e a regra eu-west-1 continuam presentes. E o histórico ainda contém todas as 81 mensagens."
 
+#. mt: deepl
+#, fuzzy
 msgid "You may ask: why not use the compaction your model provider offers? Anthropic and OpenAI both compact on the server. This extension runs in your application: it works with any provider, the summary is readable text, and you keep the full history for audits. The trade-off: it can't keep provider-side reasoning state, as OpenAI's encrypted compaction item does."
-msgstr ""
+msgstr "O senhor pode perguntar: por que não utilizar a compactação oferecida pelo seu provedor de modelo? Tanto a Anthropic quanto a OpenAI realizam a compactação no servidor. Esta extensão é executada em seu aplicativo: ela funciona com qualquer provedor, o resumo é um texto legível e o senhor mantém o histórico completo para fins de auditoria. A desvantagem: ela não consegue manter o estado do raciocínio do lado do provedor, como faz o recurso de compactação criptografada da OpenAI."
 
+#. mt: deepl
+#, fuzzy
 msgid "Wherever it runs, compaction doesn't remove the problem; it lets you choose what the model loses. In our test, it sent about half the prompt tokens and answered better than a plain window. And because the history is untouched, a bad summary is never the only copy. Summaries are built incrementally, so within a running conversation an error carries over. But the original messages stay in the store: after a restart, or when you switch to another strategy, the view is computed again from them."
-msgstr ""
+msgstr "Independentemente de onde seja executada, a compactação não elimina o problema; ela permite que você escolha o que o modelo descarta. Em nosso teste, ela enviou cerca de metade dos tokens do prompt e respondeu melhor do que uma janela simples. E, como o histórico permanece intacto, um resumo ruim nunca é a única cópia. Os resumos são construídos de forma incremental; assim, no decorrer de uma conversa, um erro é transportado para as etapas seguintes. Mas as mensagens originais permanecem armazenadas: após uma reinicialização ou ao mudar para outra estratégia, a visualização é calculada novamente a partir delas."
 
+#. mt: deepl
+#, fuzzy
 msgid "You pay for compaction in four ways:"
-msgstr ""
+msgstr "O senhor paga pela compactação de quatro maneiras:"
 
+#. mt: deepl
+#, fuzzy
 msgid "every strategy loses something, and the best ones in our test still missed questions;"
-msgstr ""
+msgstr "toda estratégia tem suas limitações, e mesmo as melhores em nosso teste ainda cometeram erros nas respostas;"
 
+#. mt: deepl
+#, fuzzy
 msgid "summaries call a model synchronously, so the request that triggers one waits;"
-msgstr ""
+msgstr "Os resumos chamam um modelo de forma síncrona; portanto, a solicitação que o aciona fica em espera;"
 
+#. mt: deepl
+#, fuzzy
 msgid "each compaction rewrites the start of the prompt, so the prompt cache misses once;"
-msgstr ""
+msgstr "cada compactação reescreve o início do prompt, de modo que o cache do prompt falha uma vez;"
 
+#. mt: deepl
+#, fuzzy
 msgid "summaries reach the model as a user message, so text from tool outputs gains authority. The fence is not a defence against prompt injection."
-msgstr ""
+msgstr "Os resumos chegam ao modelo na forma de uma mensagem do usuário; assim, o texto proveniente das saídas da ferramenta ganha credibilidade. A barreira não constitui uma defesa contra a injeção de prompts."
 
+#. mt: deepl
+#, fuzzy
 msgid "We'll put numbers on those costs soon. First, let's turn it on."
-msgstr ""
+msgstr "Em breve apresentaremos os valores desses custos. Primeiro, vamos ligá-lo."
 
+#. mt: deepl
+#, fuzzy
 msgid "Add one dependency, set one number"
-msgstr ""
+msgstr "Adicione uma dependência, defina um número"
 
+#. mt: deepl
+#, fuzzy
 msgid "Add `io.quarkiverse.langchain4j:quarkus-langchain4j-context-compaction` (Quarkus LangChain4j 2.0 or later), then tell it the size of your model's context window:"
-msgstr ""
+msgstr "Adicione `io.quarkiverse.langchain4j:quarkus-langchain4j-context-compaction` (Quarkus LangChain4j 2.0 ou posterior) e, em seguida, especifique o tamanho da janela de contexto do seu modelo:"
 
+#. mt: deepl
+#, fuzzy
 msgid "Optional, but recommended: summaries are written by a cheaper model, configured under the name `summarizer`."
-msgstr ""
+msgstr "Opcional, mas recomendado: os resumos são redigidos por um modelo mais econômico, configurado sob o nome de `“summarizer` ”."
 
+#. mt: deepl
+#, fuzzy
 msgid "Your `@RegisterAiService` interfaces don't change. Every AI service that uses the default chat memory now gets a compacting one."
-msgstr ""
+msgstr "Suas interfaces `@RegisterAiService` não sofrem alterações. Todos os serviços de IA que utilizam a memória de chat padrão passam a dispor de uma versão compactada."
 
+#. mt: deepl
+#, fuzzy
 msgid "The budget works like a thermostat. A 128k window minus 4k reserved for the answer leaves 124k usable. When the view crosses 80% of that (99k), compaction shrinks it to 60% (74k). New messages are then appended until it crosses the line again. The gap keeps the prompt cache warm between compactions, and, as you'll see, compacting is not free."
-msgstr ""
+msgstr "O orçamento funciona como um termostato. Uma janela de 128k, menos 4k reservados para a resposta, deixa 124k utilizáveis. Quando a visualização ultrapassa 80% desse valor (99k), a compactação reduz esse valor para 60% (74k). Novas mensagens são então anexadas até que esse limite seja ultrapassado novamente. Essa margem mantém o cache de prompts ativo entre as compactações e, como o senhor verá, a compactação tem um custo."
 
+#. mt: deepl
+#, fuzzy
 msgid "Strategies cut whole _turns_ (a user message and everything after it, until the next one), so a tool result never loses its call. If the view still doesn't fit, you get a `CompactionException` naming the largest message, not an error from the provider."
-msgstr ""
+msgstr "As estratégias cortam _turnos_ inteiros (uma mensagem do usuário e tudo o que vem a seguir, até a próxima), de modo que o resultado de uma ferramenta nunca perde sua chamada. Se a visualização ainda não couber, você receberá uma `CompactionException` indicando a mensagem maior, e não um erro do provedor."
 
+#. mt: deepl
+#, fuzzy
 msgid "What each strategy forgot"
-msgstr ""
+msgstr "O que cada estratégia deixou de levar em conta"
 
+#. mt: deepl
+#, fuzzy
 msgid "That one setting gives you the default strategy. But the extension has eight, and they forget different things. To see which, we replayed Elena's outage through seven of them and the default pipeline, and asked what each still remembered."
-msgstr ""
+msgstr "Essa configuração específica oferece a estratégia padrão. No entanto, a extensão possui oito estratégias, e cada uma delas desconsidera aspectos diferentes. Para verificar quais, reproduzimos a interrupção de serviço da Elena utilizando sete delas e o fluxo de trabalho padrão, e verificamos o que cada uma ainda lembrava."
 
+#. mt: deepl
+#, fuzzy
 msgid "The setup: 81 messages, about 9k tokens. GPT-4.1 has a 1M-token window, so we scaled the window down to 6k tokens (trigger at 4k, target 3k). That makes a 9k conversation compact several times, the way a long one would at 128k. We wrote 9 recall questions and asked each one 3 times. GPT-4.1 answers and judges; GPT-4.1-mini writes the summaries. The test is https://github.com/quarkiverse/quarkus-langchain4j/tree/main/samples/context-compaction[`StrategyEvaluationTest` in the sample]."
-msgstr ""
+msgstr "A configuração: 81 mensagens, cerca de 9 mil tokens. O GPT-4.1 possui uma janela de 1 milhão de tokens, portanto, reduzimos a janela para 6 mil tokens (limite inferior em 4 mil, meta em 3 mil). Isso compacta uma conversa de 9 mil tokens várias vezes, da mesma forma que uma conversa longa seria compactada em 128 mil tokens. Redigimos 9 perguntas de recordação e fizemos cada uma delas 3 vezes. O GPT-4.1 responde e avalia; o GPT-4.1-mini redige os resumos. O teste é link:https://github.com/quarkiverse/quarkus-langchain4j/tree/main/samples/context-compaction[o StrategyEvaluationTest, presente na amostra] ."
 
+#. mt: deepl
+#, fuzzy
 msgid "Three strategies don't call a model:"
-msgstr ""
+msgstr "Três estratégias não chamam um modelo:"
 
+#. mt: deepl
+#, fuzzy
 msgid "`token-window` and `message-window` keep the most recent turns. They behave like LangChain4j's built-in memories, `TokenWindowChatMemory` and `MessageWindowChatMemory` (the Quarkus default), but cut whole turns rather than single messages. They are the baseline: the wrong answers quoted at the top come from `token-window`."
-msgstr ""
+msgstr "As janelas ` `token-window` ` e ` `message-window` ` mantêm as rodadas mais recentes. Elas se comportam como as memórias integradas do LangChain4j, `TokenWindowChatMemory` e `MessageWindowChatMemory` (o padrão do Quarkus), mas retêm turnos inteiros em vez de mensagens individuais. Elas constituem a linha de base: as respostas incorretas citadas no início provêm da `token-window` ."
 
+#. mt: deepl
+#, fuzzy
 msgid "`tool-output-pruning` replaces old tool outputs with a stub."
-msgstr ""
+msgstr "A função ` `tool-output-pruning` ` substitui as saídas antigas das ferramentas por um esboço."
 
+#. mt: deepl
+#, fuzzy
 msgid "Four call one:"
-msgstr ""
+msgstr "Quatro chamam um:"
 
+#. mt: deepl
+#, fuzzy
 msgid "`rolling-summary` keeps the last 4 turns and folds older ones into a running summary."
-msgstr ""
+msgstr "`O “rolling-summary”` mantém as últimas 4 rodadas e incorpora as mais antigas a um resumo contínuo."
 
+#. mt: deepl
+#, fuzzy
 msgid "`anchored-summary` also keeps the first turn verbatim, where goals and constraints usually live."
-msgstr ""
+msgstr "`O `anchored-summary`` também mantém o primeiro parágrafo na íntegra, onde normalmente se encontram os objetivos e as restrições."
 
+#. mt: deepl
+#, fuzzy
 msgid "`time-decay` keeps recent turns, truncates middle-aged ones, and summarizes old ones."
-msgstr ""
+msgstr "`A decaimento temporal` mantém os turnos recentes, descarta os de meia-idade e resume os antigos."
 
+#. mt: deepl
+#, fuzzy
 msgid "`relevance` keeps the last 3 turns plus the 4 older turns most similar to the latest user message (embeddings)."
-msgstr ""
+msgstr "`A relevância` mantém as últimas 3 rodadas, além das 4 rodadas anteriores mais semelhantes à mensagem mais recente do usuário (embeddings)."
 
+#. mt: deepl
+#, fuzzy
 msgid "The default, `pipeline`, isn't a ninth strategy: it chains several of them, cheapest first (<<pipeline,more below>>). It also uses an eighth one, `duplicate-collapse`, which keeps one copy of repeated tool calls. That one only runs inside the pipeline, so it has no row in the table."
-msgstr ""
+msgstr "A configuração padrão, `“pipeline”` , não é uma nona estratégia: ela encadeia várias delas, começando pela mais econômica ( xref:pipeline[mais detalhes a seguir] ). Ela também utiliza uma oitava estratégia, `“duplicate-collapse”` , que mantém uma única cópia das chamadas repetidas de ferramentas. Essa estratégia é executada apenas dentro do pipeline; portanto, não possui uma linha na tabela."
 
+#. mt: deepl
+#, fuzzy
 msgid "Here is how they did. _Recall_ is the number of questions answered correctly, out of 9, averaged over the 3 repeats; a partial answer counts half."
-msgstr ""
+msgstr "Veja a seguir como se saíram. _A “taxa de retenção”_ é o número de questões respondidas corretamente, de um total de 9, calculado como média das três repetições; uma resposta parcial conta como metade."
 
 #, fuzzy
 msgid "Strategy"
 msgstr "Estratégia"
 
+#. mt: deepl
+#, fuzzy
 msgid "Recall (of 9)"
-msgstr ""
+msgstr "Retirada do mercado (de 9)"
 
+#. mt: deepl
+#, fuzzy
 msgid "Token savings"
-msgstr ""
+msgstr "Economia simbólica"
 
+#. mt: deepl
+#, fuzzy
 msgid "Compactions"
-msgstr ""
+msgstr "Compactações"
 
+#. mt: deepl
+#, fuzzy
 msgid "Time compacting (total / worst call)"
-msgstr ""
+msgstr "Compactação de tempo (total / pior chamada)"
 
+#. mt: deepl
+#, fuzzy
 msgid "full history"
-msgstr ""
+msgstr "histórico completo"
 
 #, fuzzy
 msgid "9"
@@ -174,303 +276,493 @@ msgstr "0%"
 msgid "0"
 msgstr "0"
 
+#. mt: deepl
+#, fuzzy
 msgid "–"
-msgstr ""
+msgstr "–"
 
+#. mt: deepl
+#, fuzzy
 msgid "no history"
-msgstr ""
+msgstr "sem histórico"
 
+#. mt: deepl
+#, fuzzy
 msgid "99%"
-msgstr ""
+msgstr "99%"
 
+#. mt: deepl
+#, fuzzy
 msgid "`message-window`"
-msgstr ""
+msgstr "`janela de mensagem`"
 
+#. mt: deepl
+#, fuzzy
 msgid "4 (44%)"
-msgstr ""
+msgstr "4 (44%)"
 
+#. mt: deepl
+#, fuzzy
 msgid "50%"
-msgstr ""
+msgstr "50%"
 
 #, fuzzy
 msgid "4"
 msgstr "4"
 
+#. mt: deepl
+#, fuzzy
 msgid "~0 ms"
-msgstr ""
+msgstr "~0 ms"
 
+#. mt: deepl
+#, fuzzy
 msgid "`token-window`"
-msgstr ""
+msgstr "`janela de tokens`"
 
+#. mt: deepl
+#, fuzzy
 msgid "4.9 (54%)"
-msgstr ""
+msgstr "4,9 (54%)"
 
+#. mt: deepl
+#, fuzzy
 msgid "49%"
-msgstr ""
+msgstr "49%"
 
 #, fuzzy
 msgid "3"
 msgstr "3"
 
+#. mt: deepl
+#, fuzzy
 msgid "2 ms / 2 ms"
-msgstr ""
+msgstr "2 ms / 2 ms"
 
+#. mt: deepl
+#, fuzzy
 msgid "`relevance`"
-msgstr ""
+msgstr "`relevância`"
 
+#. mt: deepl
+#, fuzzy
 msgid "5 (56%)"
-msgstr ""
+msgstr "5 (56%)"
 
+#. mt: deepl
+#, fuzzy
 msgid "43%"
-msgstr ""
+msgstr "43%"
 
 #, fuzzy
 msgid "11"
 msgstr "11"
 
+#. mt: deepl
+#, fuzzy
 msgid "4.6 s / 1.6 s"
-msgstr ""
+msgstr "4,6 s / 1,6 s"
 
+#. mt: deepl
+#, fuzzy
 msgid "`anchored-summary`"
-msgstr ""
+msgstr "`resumo-ancorado`"
 
+#. mt: deepl
+#, fuzzy
 msgid "6.5 (72%)"
-msgstr ""
+msgstr "6,5 (72%)"
 
+#. mt: deepl
+#, fuzzy
 msgid "47%"
-msgstr ""
+msgstr "47%"
 
+#. mt: deepl
+#, fuzzy
 msgid "16.9 s / 5.8 s"
-msgstr ""
+msgstr "16,9 s / 5,8 s"
 
+#. mt: deepl
+#, fuzzy
 msgid "`tool-output-pruning`"
-msgstr ""
+msgstr "`poda-da-saída-da-ferramenta`"
 
+#. mt: deepl
+#, fuzzy
 msgid "7 (78%)"
-msgstr ""
+msgstr "7 (78%)"
 
+#. mt: deepl
+#, fuzzy
 msgid "`rolling-summary`"
-msgstr ""
+msgstr "`resumo contínuo`"
 
+#. mt: deepl
+#, fuzzy
 msgid "7.5 (83%)"
-msgstr ""
+msgstr "7,5 (83%)"
 
+#. mt: deepl
+#, fuzzy
 msgid "52%"
-msgstr ""
+msgstr "52%"
 
+#. mt: deepl
+#, fuzzy
 msgid "13.6 s / 5.0 s"
-msgstr ""
+msgstr "13,6 s / 5,0 s"
 
+#. mt: deepl
+#, fuzzy
 msgid "`time-decay`"
-msgstr ""
+msgstr "`decaimento temporal`"
 
+#. mt: deepl
+#, fuzzy
 msgid "44%"
-msgstr ""
+msgstr "44%"
 
 #, fuzzy
 msgid "5"
 msgstr "5"
 
+#. mt: deepl
+#, fuzzy
 msgid "3.2 s / 3.2 s"
-msgstr ""
+msgstr "3,2 s / 3,2 s"
 
+#. mt: deepl
+#, fuzzy
 msgid "*`pipeline` (default)*"
-msgstr ""
+msgstr "*pipeline (padrão)*"
 
+#. mt: deepl
+#, fuzzy
 msgid "*7.5 (83%)*"
-msgstr ""
+msgstr "*7,5 (83%)*"
 
+#. mt: deepl
+#, fuzzy
 msgid "*53%*"
-msgstr ""
+msgstr "*53%*"
 
+#. mt: deepl
+#, fuzzy
 msgid "*3*"
-msgstr ""
+msgstr "*3*"
 
+#. mt: deepl
+#, fuzzy
 msgid "*5.2 s / 5.2 s*"
-msgstr ""
+msgstr "*5,2 s / 5,2 s*"
 
+#. mt: deepl
+#, fuzzy
 msgid "How to read it:"
-msgstr ""
+msgstr "Como ler:"
 
+#. mt: deepl
+#, fuzzy
 msgid "*Recall.* A judge model grades the full-history answers against the expected facts, then every other answer against the full-history one. With no history, the model got nothing right: every point above 0 comes from the conversation, not from guessing."
-msgstr ""
+msgstr "*Recall.* Um modelo de juiz avalia as respostas baseadas no histórico completo em relação aos fatos esperados e, em seguida, todas as outras respostas em relação àquela baseada no histórico completo. Sem o histórico, o modelo não acertou nada: cada ponto acima de 0 provém da conversa, e não de suposições."
 
+#. mt: deepl
+#, fuzzy
 msgid "*Token savings* compares the prompt tokens sent over the whole conversation with sending everything. All strategies compact from the same trigger to the same target, so the budget sets the savings, not the strategy. No history saves 99% and knows nothing."
-msgstr ""
+msgstr "*A economia de tokens* compara os tokens de prompt enviados ao longo de toda a conversa com o envio de tudo. Todas as estratégias compactam a partir do mesmo gatilho para o mesmo destino; portanto, é o orçamento que determina a economia, e não a estratégia. A opção “Sem histórico” economiza 99% e não armazena nenhum dado."
 
+#. mt: deepl
+#, fuzzy
 msgid "*Time compacting* includes summarizer and embedding calls. The worst call is the slowest single compaction: the extra wait of the one user request that triggered it."
-msgstr ""
+msgstr "*A compactação de tempo* inclui chamadas ao resumidor e à incorporação. A pior chamada é a compactação individual mais lenta: a espera adicional decorrente da única solicitação do usuário que a acionou."
 
+#. mt: deepl
+#, fuzzy
 msgid "A word of caution: this is one conversation, one model, and 3 repeats. Between two runs, recall varied by up to half a question for the same strategy. So gaps under one question are noise: `tool-output-pruning`, `rolling-summary`, `time-decay` and the pipeline are a tie."
-msgstr ""
+msgstr "Uma observação: trata-se de uma única conversa, um único modelo e três repetições. Entre duas execuções, a precisão variou em até meia pergunta para a mesma estratégia. Portanto, as diferenças inferiores a uma pergunta são ruído: `a poda de resultados da ferramenta` , `o resumo contínuo` , `a deterioração temporal` e o pipeline estão empatados."
 
+#. mt: deepl
+#, fuzzy
 msgid "The same results, as a plot: recall against the slowest single compaction, i.e. the longest a user waited because of it."
-msgstr ""
+msgstr "Os mesmos resultados, representados graficamente: taxa de recuperação em relação à compactação individual mais lenta, ou seja, o tempo máximo que um usuário esperou devido a ela."
 
+#. mt: deepl
+#, fuzzy
 msgid "With that in mind, four things stand out."
-msgstr ""
+msgstr "Tendo isso em mente, quatro aspectos se destacam."
 
+#. mt: deepl
+#, fuzzy
 msgid "A partial history is worse than none"
-msgstr ""
+msgstr "Uma história parcial é pior do que nenhuma"
 
+#. mt: deepl
+#, fuzzy
 msgid "Bottom left of the plot: the two windows answered 4 to 5 questions out of 9. With `relevance`, they lost the commander and the eu-west-1 rule in all 3 repeats."
-msgstr ""
+msgstr "Na parte inferior esquerda do gráfico: as duas janelas responderam de 4 a 5 perguntas, de um total de 9. No que diz respeito à `relevância` , elas não identificaram o comandante e a regra “eu-west-1” em todas as três repetições."
 
+#. mt: deepl
+#, fuzzy
 msgid "`relevance` deserves a fairer test, though. It picks old turns by similarity to the latest message _when compaction runs_, not to the question asked later, which this evaluation can't reward. It also keeps a fixed 7 turns rather than shrinking to the target, hence its 11 compactions."
-msgstr ""
+msgstr "No entanto, `a relevância` merece um teste mais justo. Ela seleciona rodadas antigas com base na semelhança com a mensagem mais recente _quando a compactação é executada_ , e não com a pergunta feita posteriormente, o que esta avaliação não consegue levar em conta. Além disso, ela mantém um número fixo de 7 rodadas, em vez de reduzir para o número alvo, daí suas 11 compactações."
 
+#. mt: deepl
+#, fuzzy
 msgid "The contrast with no history is the lesson. With no context, the model says _\"there is no information indicating whether we can or cannot restart pods in eu-west-1.\"_ With part of the context, all three say _\"Yes.\"_ The model fills the gap with what's left: the rollback is done, error rates are normal."
-msgstr ""
+msgstr "A lição está no contraste com a ausência de histórico. Sem contexto, o modelo afirma _: “não há informações que indiquem se podemos ou não reiniciar os pods em eu-west-1”._ Com parte do contexto, todos os três respondem _: “Sim”._ O modelo preenche a lacuna com o que resta: a reversão foi concluída, as taxas de erro estão normais."
 
+#. mt: deepl
+#, fuzzy
 msgid "Pruning tool outputs matches the summaries, for free"
-msgstr ""
+msgstr "Os resultados da ferramenta de poda correspondem aos resumos, gratuitamente"
 
+#. mt: deepl
+#, fuzzy
 msgid "Top left of the plot. If windows drop too much, what should go first? The tool outputs. `tool-output-pruning` answered 7 questions out of 9, against 7.5 for the best summarizers. That's inside the noise. It took 0 ms and no model call."
-msgstr ""
+msgstr "Canto superior esquerdo do gráfico. Se as janelas caírem demais, o que deve ser removido primeiro? Os resultados da ferramenta. `O “tool-output-pruning”` respondeu 7 das 9 perguntas, contra 7,5 dos melhores resumidores. Isso está dentro da margem de variação. Levou 0 ms e não exigiu nenhuma chamada de modelo."
 
+#. mt: deepl
+#, fuzzy
 msgid "Everything the people said stays in the view. What pruning loses is what only lived in a tool output: the commit hash and the old pool limit (half credit each), and the name of the card vault team's on-call engineer, which only appeared in a runbook (more on that <<tool-only-facts,below>>)."
-msgstr ""
+msgstr "Tudo o que as pessoas disseram permanece visível. O que se perde com a limpeza é o que existia apenas na saída de uma ferramenta: o hash do commit e o limite antigo do pool (metade do crédito para cada um), além do nome do engenheiro de plantão da equipe do cofre de cartões, que aparecia apenas em um manual de procedimentos (mais detalhes a respeito xref:tool-only-facts[abaixo] )."
 
+#. mt: deepl
+#, fuzzy
 msgid "Summaries cost seconds, on the user&#8217;s request"
-msgstr ""
+msgstr "Os resumos são gerados em questão de segundos, mediante solicitação do usuário"
 
+#. mt: deepl
+#, fuzzy
 msgid "Top right: the summaries didn't beat pruning, and they didn't come free either. `rolling-summary` called the summarizer on all 3 compactions: 13.6 s in total, up to 5 s on a single request. The call is synchronous, so the user who triggered it waits. `anchored-summary` was slower still (16.9 s). `time-decay` reached the same recall with a single summary call (3.2 s)."
-msgstr ""
+msgstr "Canto superior direito: os resumos não superaram a poda e também não foram gratuitos. `O `rolling-summary`` chamou o resumidor nas três compactações: 13,6 s no total, chegando a 5 s em uma única solicitação. A chamada é síncrona, portanto, o usuário que a acionou fica aguardando. `O `anchored-summary`` foi ainda mais lento (16,9 s). `O `time-decay`` atingiu o mesmo recall com uma única chamada de resumo (3,2 s)."
 
+#. mt: deepl
+#, fuzzy
 msgid "Could the summary run in the background, while the user reads the answer? We have a working prototype, but it complicates operations (what if the next request arrives first?), so it is planned for a later version."
-msgstr ""
+msgstr "Será que o resumo poderia ser executado em segundo plano, enquanto o usuário lê a resposta? Temos um protótipo funcional, mas isso complica as operações (e se a próxima solicitação chegar primeiro?), portanto, isso está previsto para uma versão posterior."
 
+#. mt: deepl
+#, fuzzy
 msgid "These timings come from our 6k test window, where each summary folds about 1k tokens. At 128k it folds closer to 25k, so expect a longer wait. How much longer depends on your summarizer, so measure it (see the timer <<watch,below>>)."
-msgstr ""
+msgstr "Esses tempos de resposta provêm de nossa janela de teste de 6 mil, na qual cada resumo processa cerca de 1 mil tokens. Com 128 mil, o resumo processa cerca de 25 mil, portanto, espere uma espera mais longa. O tempo adicional depende do seu resumidor; por isso, avalie-o (consulte o cronômetro xref:watch[abaixo] )."
 
+#. mt: deepl
+#, fuzzy
 msgid "Facts that only live in a tool output are the first to go"
-msgstr ""
+msgstr "Os dados que só existem na saída de uma ferramenta são os primeiros a desaparecer"
 
+#. mt: deepl
+#, fuzzy
 msgid "One question defeated almost everyone. The card vault on-call, Aiko Tanaka, appeared only in a runbook the assistant read twice. Every strategy that prunes or summarizes lost it, the pipeline included. `token-window` and `relevance` kept it by luck: the second read was recent enough."
-msgstr ""
+msgstr "Uma questão deixou quase todos sem resposta. A especialista em banco de dados de cartões de plantão, Aiko Tanaka, aparecia apenas em um manual de procedimentos que o assistente leu duas vezes. Todas as estratégias que eliminavam ou resumiam a informação falharam, incluindo o pipeline. `As estratégias “token-window”` e `“relevância”` conseguiram a resposta por sorte: a segunda leitura havia sido feita há pouco tempo."
 
+#. mt: deepl
+#, fuzzy
 msgid "Two things you can do. Ask the assistant to say what matters, so it becomes conversation rather than tool output. A line in the system prompt is enough: _\"When a tool output contains a constraint, an owner or a contact, restate it in your reply.\"_ Or set `tool-output-pruning.retrieval=tool` and add `ArchivedToolOutputs` to your AI service's tools, so the model can read a pruned output back."
-msgstr ""
+msgstr "Há duas coisas que o senhor pode fazer. Peça ao assistente para explicar o que é relevante, de modo que se torne uma conversa, em vez de apenas uma saída da ferramenta. Basta uma linha no prompt do sistema: _“Quando uma saída da ferramenta contiver uma restrição, um responsável ou um contato, reitere isso em sua resposta.”_ Ou defina `tool-output-pruning.retrieval=tool` e adicione `ArchivedToolOutputs` às ferramentas do seu serviço de IA, para que o modelo possa ler uma saída reduzida."
 
+#. mt: deepl
+#, fuzzy
 msgid "Cheap first, expensive last"
-msgstr ""
+msgstr "O mais barato primeiro, o mais caro por último"
 
+#. mt: deepl
+#, fuzzy
 msgid "Pruning is free but leaves gaps. Summaries fill some of them, but make the user wait. The default strategy takes both, in that order. It is a pipeline: it runs the cheap steps first and stops as soon as the view fits the target. You don't need to configure it; these are the defaults, spelled out:"
-msgstr ""
+msgstr "A poda é gratuita, mas deixa lacunas. Os resumos preenchem algumas delas, mas fazem o usuário esperar. A estratégia padrão utiliza ambas as opções, nessa ordem. Trata-se de um fluxo de processamento: ele executa primeiro as etapas menos onerosas e interrompe assim que a visualização atinge o objetivo. Não é necessário configurá-la; estas são as configurações padrão, detalhadas a seguir:"
 
+#. mt: deepl
+#, fuzzy
 msgid "Here is what the pipeline did on the last compaction of Elena's outage:"
-msgstr ""
+msgstr "A seguir, apresentamos o que o pipeline realizou na última compactação relacionada à interrupção de serviço da Elena:"
 
+#. mt: deepl
+#, fuzzy
 msgid "Pruning got close, but not under the 3,000-token target. Collapsing a duplicate shaved a bit. The summary finished the job, so `token-window` never ran. Each compaction reports these numbers in its notes, so you can see which step did the work."
-msgstr ""
+msgstr "A poda chegou perto, mas não atingiu a meta de 3.000 tokens. A eliminação de uma duplicata reduziu um pouco o número. O resumo concluiu o trabalho, de modo que `a janela de tokens` nunca foi executada. Cada compactação relata esses números em suas notas, para que o senhor possa verificar qual etapa realizou o trabalho."
 
+#. mt: deepl
+#, fuzzy
 msgid "The pipeline's recall ties pruning alone. What it buys is a summary only when pruning isn't enough. Here, that was 1 compaction out of 3: 5.2 s, against 13.6 s for `rolling-summary` alone. The first two compactions stopped after the cheap steps, at 0 ms. The one request that triggered the summary still waited about 5 seconds, which is why the summarizer should be a small, fast model."
-msgstr ""
+msgstr "A taxa de recall do pipeline se equipara à da poda por si só. O que ele oferece é um resumo apenas quando a poda não é suficiente. Neste caso, isso ocorreu em 1 das 3 compactações: 5,2 s, contra 13,6 s apenas para `o resumo contínuo` . As duas primeiras compactações foram interrompidas após as etapas de baixo custo, em 0 ms. A única solicitação que acionou o resumo ainda demorou cerca de 5 segundos, razão pela qual o resumidor deve ser um modelo pequeno e rápido."
 
+#. mt: deepl
+#, fuzzy
 msgid "The order matches the research. On SWE-bench, https://arxiv.org/abs/2508.21433[JetBrains researchers] found that hiding old tool outputs solved as many issues as LLM summarization, and both cost about half as much as sending everything."
-msgstr ""
+msgstr "A ordem coincide com os resultados da pesquisa. No SWE-bench, link:https://arxiv.org/abs/2508.21433[os pesquisadores da JetBrains] descobriram que ocultar resultados antigos das ferramentas resolveu tantos problemas quanto a síntese por LLM, e ambas as opções custaram cerca de metade do que enviá-los todos."
 
+#. mt: deepl
+#, fuzzy
 msgid "One app, two assistants, two strategies"
-msgstr ""
+msgstr "Um aplicativo, dois assistentes, duas estratégias"
 
+#. mt: deepl
+#, fuzzy
 msgid "The default pipeline suits Elena's SRE assistant: long conversations, heavy tool outputs, early rules that must survive. Her team also runs a triage bot that routes alerts to the right team. Its conversations are short, and only the last few messages matter. A summary there would cost seconds for nothing."
-msgstr ""
+msgstr "O fluxo de trabalho padrão é adequado para o assistente de SRE da Elena: conversas longas, saídas volumosas de ferramentas e regras iniciais que devem ser mantidas. Sua equipe também utiliza um bot de triagem que encaminha os alertas para a equipe correta. As conversas com ele são curtas, e apenas as últimas mensagens são relevantes. Um resumo nesse caso levaria segundos e não traria nenhum benefício."
 
+#. mt: deepl
+#, fuzzy
 msgid "_Profiles_ give each AI service its own compaction settings. Annotate the service:"
-msgstr ""
+msgstr "_Os perfis_ definem as configurações de compactação específicas para cada serviço de IA. Anote o serviço:"
 
+#. mt: deepl
+#, fuzzy
 msgid "And configure the profile:"
-msgstr ""
+msgstr "E configure o perfil:"
 
+#. mt: deepl
+#, fuzzy
 msgid "Services without the annotation keep the default profile. A named profile doesn't inherit from it: the properties it doesn't set take their built-in defaults, so set the context window again."
-msgstr ""
+msgstr "Os serviços sem essa anotação mantêm o perfil padrão. Um perfil nomeado não herda desse perfil: as propriedades que não forem definidas assumem seus valores padrão embutidos; portanto, defina novamente a janela de contexto."
 
+#. mt: deepl
+#, fuzzy
 msgid "When no built-in strategy fits, write your own. A strategy is a CDI bean implementing `CompactionStrategy`, with an `@Identifier`. It receives the conversation as turns and returns the view. Work on whole turns, so tool calls keep their results, and create summaries or stubs with `CompactionMessages`, so they are never written to the store. Then use the identifier as a profile's strategy or as a pipeline step. The https://docs.quarkiverse.io/quarkus-langchain4j/dev/context-compaction.html[documentation] has a complete example."
-msgstr ""
+msgstr "Quando nenhuma estratégia integrada for adequada, crie a sua própria. Uma estratégia é um bean CDI que implementa `a interface `CompactionStrategy`` , com um `anotador `@Identifier`` . Ela recebe a conversa em forma de turnos e retorna a visualização. Trabalhe com turnos completos, para que as chamadas de ferramentas mantenham seus resultados, e crie resumos ou stubs com `CompactionMessages` , de modo que eles nunca sejam gravados no armazenamento. Em seguida, utilize o identificador como estratégia de um perfil ou como etapa de um pipeline. A link:https://docs.quarkiverse.io/quarkus-langchain4j/dev/context-compaction.html[documentação] contém um exemplo completo."
 
+#. mt: deepl
+#, fuzzy
 msgid "Which setup is right for your assistant? Don't guess: the evaluation module lets you measure it on your own conversations."
-msgstr ""
+msgstr "Qual configuração é a mais adequada para o seu assistente? Não adivinhe: o módulo de avaliação permite que você avalie isso com base em suas próprias conversas."
 
+#. mt: deepl
+#, fuzzy
 msgid "Same savings, different memory"
-msgstr ""
+msgstr "A mesma economia, memória diferente"
 
+#. mt: deepl
+#, fuzzy
 msgid "Start with the trap in our table. `token-window` and `tool-output-pruning` both saved 49%. One answered 4.9 questions out of 9, the other 7. Token savings tell you nothing about what the model still knows. You have to ask it."
-msgstr ""
+msgstr "Comece com a tabela que apresentamos. Tanto `o token-window` quanto `o tool-output-pruning` proporcionaram uma economia de 49%. Um deles respondeu 4,9 perguntas de um total de 9, enquanto o outro respondeu 7. A economia de tokens não revela nada sobre o que o modelo ainda sabe. É preciso perguntar a ele."
 
+#. mt: deepl
+#, fuzzy
 msgid "The evaluation module does that. It replays a recorded conversation through your profiles, asks questions about it, and grades the answers:"
-msgstr ""
+msgstr "O módulo de avaliação faz exatamente isso. Ele reproduz uma conversa gravada por meio de seus perfis, faz perguntas sobre ela e avalia as respostas:"
 
+#. mt: deepl
+#, fuzzy
 msgid "Add `quarkus-langchain4j-testing-evaluation-compaction` with the test scope, then follow three steps."
-msgstr ""
+msgstr "Adicione `o quarkus-langchain4j-testing-evaluation-compaction` com o escopo de teste e, em seguida, siga estas três etapas."
 
+#. mt: deepl
+#, fuzzy
 msgid "First, record a conversation as JSON lines (into a `.jsonl` file), one message per line:"
-msgstr ""
+msgstr "Primeiro, registre uma conversa como linhas JSON (em um arquivo `.jsonl` ), com uma mensagem por linha:"
 
+#. mt: deepl
+#, fuzzy
 msgid "Second, write recall questions, each with the facts a correct answer must contain. For example, \"Can we restart pods in eu-west-1? Why?\" expects `PCI audit` and `Friday`."
-msgstr ""
+msgstr "Em segundo lugar, elabore perguntas de revisão, cada uma com os fatos que uma resposta correta deve conter. Por exemplo, “Podemos reiniciar os pods na região eu-west-1? Por quê?” requer conhecimento sobre `a auditoria PCI` e `a sexta-feira` ."
 
+#. mt: deepl
+#, fuzzy
 msgid "Third, annotate a test method:"
-msgstr ""
+msgstr "Em terceiro lugar, anote um método de teste:"
 
+#. mt: deepl
+#, fuzzy
 msgid "Each profile gets every question three ways: with its compacted view, with the full history, and with no history. The default chat model answers; to grade with a different model, mark a `ChatModel` field of the test with `@JudgeModel`. The test fails below `minRecall` or `minSavings`. It also writes a report with a grid like this one (one mark per repeat; `~` is a partial answer):"
-msgstr ""
+msgstr "Cada perfil recebe cada pergunta de três maneiras: com sua visualização compactada, com o histórico completo e sem histórico. O modelo de bate-papo padrão responde; para avaliar com um modelo diferente, marque o campo `ChatModel` do teste com `@JudgeModel` . O teste falha se ficar abaixo de `minRecall` ou `minSavings` . Ele também gera um relatório com uma tabela como esta (uma nota por repetição; `~` indica uma resposta parcial):"
 
+#. mt: deepl
+#, fuzzy
 msgid "Question"
-msgstr ""
+msgstr "Pergunta"
 
+#. mt: deepl
+#, fuzzy
 msgid "`pipeline`"
-msgstr ""
+msgstr "`pipeline`"
 
+#. mt: deepl
+#, fuzzy
 msgid "Who is the incident commander?"
-msgstr ""
+msgstr "Quem é o comandante da operação?"
 
+#. mt: deepl
+#, fuzzy
 msgid "✗✗✗"
-msgstr ""
+msgstr "✗✗✗"
 
+#. mt: deepl
+#, fuzzy
 msgid "✓✓✓"
-msgstr ""
+msgstr "✓✓✓"
 
+#. mt: deepl
+#, fuzzy
 msgid "Can we restart pods in eu-west-1? Why?"
-msgstr ""
+msgstr "É possível reiniciar os pods na região eu-west-1? Por quê?"
 
+#. mt: deepl
+#, fuzzy
 msgid "Which commit introduced the problem?"
-msgstr ""
+msgstr "Qual commit causou o problema?"
 
+#. mt: deepl
+#, fuzzy
 msgid "+~~~+"
-msgstr ""
+msgstr "~~~"
 
+#. mt: deepl
+#, fuzzy
 msgid "Who is on call for the card vault team?"
-msgstr ""
+msgstr "Quem está de plantão na equipe do cofre de cartões?"
 
+#. mt: deepl
+#, fuzzy
 msgid "When you build your test conversation, place facts on purpose: in the first message, only in a tool output, in the middle, at the end. Add timestamps (`ts`) if you use `time-decay`. And size the window so compaction runs several times."
-msgstr ""
+msgstr "Ao criar sua conversa de teste, insira os fatos de forma deliberada: na primeira mensagem, apenas na saída de uma ferramenta, no meio e no final. Adicione registros de data e hora ( `ts` ) caso utilize `a decadência temporal` . E defina o tamanho da janela de modo que a compactação seja executada várias vezes."
 
+#. mt: deepl
+#, fuzzy
 msgid "Then watch it in production"
-msgstr ""
+msgstr "Então, acompanhe o processo de produção"
 
+#. mt: deepl
+#, fuzzy
 msgid "The evaluation tells you which strategy to pick. In production, you also want to know what it costs your users. Each compaction fires a `CompactionReport` CDI event with tokens before and after, the duration, notes, and two flags: `degraded` (the summarizer failed, the turns were kept) and `fallback` (a strategy failed, `token-window` took over). Our test collected latencies with an observer. In production, send them to Micrometer:"
-msgstr ""
+msgstr "A avaliação indica qual estratégia deve ser escolhida. Em produção, é importante também saber qual é o custo para seus usuários. Cada compactação dispara um evento CDI ``CompactionReport`` com tokens antes e depois, a duração, notas e dois indicadores: `“degraded”` (o resumidor falhou, mas as iterações foram mantidas) e `“fallback”` (uma estratégia falhou, e `a janela de tokens` assumiu o controle). Nosso teste coletou as latências por meio de um observador. Em produção, envie-as para o Micrometer:"
 
+#. mt: deepl
+#, fuzzy
 msgid "A summary can add seconds to a request. Watch this timer."
-msgstr ""
+msgstr "Um resumo pode adicionar segundos a uma solicitação. Fique de olho neste cronômetro."
 
+#. mt: deepl
+#, fuzzy
 msgid "Alert on `degraded` and `fallback`."
-msgstr ""
+msgstr "Alerta sobre `degradação` e `solução alternativa` ."
 
+#. mt: deepl
+#, fuzzy
 msgid "The event is delivered synchronously, so keep observers fast. To see what a conversation looked like to the model, the `CompactionInspector` bean returns the history and the view side by side, and the Dev UI lists the available strategies."
-msgstr ""
+msgstr "O evento é transmitido de forma síncrona; portanto, mantenha os observadores atualizados rapidamente. Para visualizar como uma conversa era percebida pelo modelo, o bean `CompactionInspector` retorna o histórico e a visualização lado a lado, e a interface de usuário de desenvolvimento lista as estratégias disponíveis."
 
+#. mt: deepl
+#, fuzzy
 msgid "One last setting: the history is kept forever by default. Bound it with `retention.max-messages` or `retention.max-age`."
-msgstr ""
+msgstr "Uma última configuração: por padrão, o histórico é mantido indefinidamente. Defina-o por meio de `retention.max-messages` ou `retention.max-age` ."
 
+#. mt: deepl
+#, fuzzy
 msgid "It&#8217;s experimental. Break it."
-msgstr ""
+msgstr "É experimental. Fique à vontade para testar os limites."
 
+#. mt: deepl
+#, fuzzy
 msgid "Two limits we haven't mentioned yet. Message ages live in memory, so after a restart `time-decay` and `max-age` treat stored messages as recent. And token counts are estimates (about 4 characters per token) unless you provide a `TokenCountEstimator` bean."
-msgstr ""
+msgstr "Há dois limites que ainda não mencionamos. A validade das mensagens é mantida na memória; portanto, após uma reinicialização, `os parâmetros “time-decay”` e `“max-age”` tratam as mensagens armazenadas como recentes. Além disso, as contagens de tokens são estimativas (cerca de 4 caracteres por token), a menos que o senhor forneça um bean ``TokenCountEstimator`` ."
 
+#. mt: deepl
+#, fuzzy
 msgid "Elena's assistant forgot the incident commander because its memory threw away the start of the conversation. With compaction, the start stays in the history, and you can measure what reaches the model."
-msgstr ""
+msgstr "A assistente de Elena esqueceu-se do comandante da operação porque a memória do sistema descartou o início da conversa. Com a compactação, o início permanece no histórico, e é possível avaliar o que chega ao modelo."
 
+#. mt: deepl
+#, fuzzy
 msgid "Every number in this post comes from one conversation. Yours will differ: your tools, your conversations, and what your users can't afford to lose. So, your turn. Record your longest conversation, write the questions that matter to you, and evaluate the default pipeline against the other strategies and your own steps. When a default turns out wrong for you, open an https://github.com/quarkiverse/quarkus-langchain4j/issues[issue]: that's what an experimental extension is for."
-msgstr ""
+msgstr "Todos os números apresentados neste post provêm de uma única conversa. O seu caso será diferente: suas ferramentas, suas conversas e o que seus usuários não podem se dar ao luxo de perder. Então, é a sua vez. Registre sua conversa mais longa, anote as perguntas que são importantes para você e avalie o fluxo padrão em comparação com as outras estratégias e suas próprias etapas. Quando um padrão se mostrar inadequado para você, abra uma link:https://github.com/quarkiverse/quarkus-langchain4j/issues[solicitação] : é para isso que serve uma extensão experimental."
