@@ -21,6 +21,24 @@ msgstr ""
 msgid "Build"
 msgstr "Construir"
 
+#. type: Hash Value: jobs build steps with infra
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ steps.infra.outputs.changed }}"
+msgstr ""
+
+#. type: Hash Value: jobs build outputs link_mode
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ steps.link_scope.outputs.mode }}"
+msgstr ""
+
+#. type: Hash Value: jobs build outputs link_paths
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ steps.link_scope.outputs.link-paths }}"
+msgstr ""
+
 #. type: Hash Value: jobs theme runs-on
 #: .github/workflows/build.yml:1
 #, no-wrap
@@ -54,7 +72,7 @@ msgstr ""
 #. type: Hash Value: jobs theme steps uses
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid "actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad"
+msgid "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880"
 msgstr ""
 
 #. type: Hash Value: jobs theme steps with cache
@@ -75,55 +93,31 @@ msgstr ""
 msgid "25"
 msgstr "25"
 
-#. type: Hash Value: jobs build steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "Cache npm packages"
-msgstr ""
-
-#. type: Hash Value: jobs build steps uses
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
-msgstr ""
-
-#. type: Hash Value: jobs build steps with key
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps with path
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "~/.npm"
-msgstr ""
-
-#. type: Hash Value: jobs build steps with restore-keys
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ runner.os }}-npm-"
-msgstr ""
-
-#. type: Hash Value: jobs build steps id
+#. type: Hash Value: jobs checks steps id
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "playwright-cache"
 msgstr ""
 
-#. type: Hash Value: jobs build steps name
+#. type: Hash Value: jobs checks steps name
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "Cache Playwright browsers"
 msgstr ""
 
-#. type: Hash Value: jobs build steps with key
+#. type: Hash Value: jobs checks steps uses
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with key
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "${{ runner.os }}-playwright-${{ hashFiles('pom.xml') }}"
 msgstr ""
 
-#. type: Hash Value: jobs build steps with path
+#. type: Hash Value: jobs checks steps with path
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "~/.cache/ms-playwright"
@@ -141,53 +135,43 @@ msgstr ""
 msgid "Detect infra changes"
 msgstr ""
 
-#. type: Hash Value: jobs build steps run
+#. type: Hash Value: jobs build steps uses
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "./.github/actions/pr-changed-files"
+msgstr ""
+
+#. type: Hash Value: jobs build steps with paths
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid ""
-"if git rev-parse -q --verify HEAD^2 >/dev/null; then\n"
-"  BASE_COMMIT=$(git rev-parse HEAD^1)\n"
-"else\n"
-"  BASE_COMMIT=$(git merge-base \"${{ github.event.pull_request.base.sha }}\" HEAD 2>/dev/null || true)\n"
-"fi\n"
-"echo \"base_commit=$BASE_COMMIT\" >> $GITHUB_OUTPUT\n"
-"if [ -n \"$BASE_COMMIT\" ]; then\n"
-"  CHANGED=$(git diff --name-only \"$BASE_COMMIT\" HEAD -- \\\n"
-"    .github/workflows/build.yml \\\n"
-"    pom.xml \\\n"
-"    config/ \\\n"
-"    src/ \\\n"
-"    templates/ \\\n"
-"    theme/ 2>/dev/null || true)\n"
-"else\n"
-"  CHANGED=\"not-a-pr\"\n"
-"fi\n"
-"if [ -n \"$CHANGED\" ]; then\n"
-"  echo \"include_versions=true\" >> $GITHUB_OUTPUT\n"
-"else\n"
-"  echo \"include_versions=false\" >> $GITHUB_OUTPUT\n"
-"fi\n"
+".github/workflows/build.yml\n"
+"pom.xml\n"
+"config/\n"
+"src/\n"
+"templates/\n"
+"theme/\n"
 msgstr ""
 
-#. type: Hash Value: jobs build steps if
+#. type: Hash Value: jobs checks steps if
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "steps.playwright-cache.outputs.cache-hit != 'true'"
 msgstr ""
 
-#. type: Hash Value: jobs build steps name
+#. type: Hash Value: jobs checks steps name
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "Install Playwright browsers"
 msgstr ""
 
-#. type: Hash Value: jobs build steps run
+#. type: Hash Value: jobs checks steps run
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "mvn -B test-compile exec:java -e -Dexec.classpathScope=test -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args=\"install --only-shell chromium\""
 msgstr ""
 
-#. type: Hash Value: jobs build steps env PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS
+#. type: Hash Value: jobs checks steps env PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS
 #: .github/workflows/build.yml:1
 #, fuzzy, no-wrap
 msgid "1"
@@ -206,23 +190,11 @@ msgid ""
 "export QUARKUS_ROQ_GENERATOR_BATCH=true\n"
 "export SITE_FUTURE=true\n"
 "PROFILE_ARG=\"\"\n"
-"if [ \"${{ steps.infra.outputs.include_versions }}\" != \"true\" ]; then\n"
+"if [ \"${{ steps.infra.outputs.changed }}\" != \"true\" ]; then\n"
 "  export QUARKUS_PROFILE=only-latest-guides\n"
 "  PROFILE_ARG=\"-Dquarkus.test.profile=test,only-latest-guides\"\n"
 "fi\n"
 "mvn -B package quarkus:run $PROFILE_ARG\n"
-msgstr ""
-
-#. type: Hash Value: jobs build steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "Run smoke tests"
-msgstr ""
-
-#. type: Hash Value: jobs build steps run
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "mvn -B test -Pfullsite -Dquarkus.test.profile=test,only-latest-guides"
 msgstr ""
 
 #. type: Hash Value: jobs build steps id
@@ -237,104 +209,46 @@ msgstr ""
 msgid "Determine link checker scope"
 msgstr ""
 
-#. type: Hash Value: jobs build steps run
+#. type: Hash Value: jobs build steps uses
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid ""
-"INFRA=\"${{ steps.infra.outputs.include_versions }}\"\n"
-"if [ \"$INFRA\" = \"true\" ]; then\n"
-"  echo \"infra=true\" >> $GITHUB_OUTPUT\n"
-"  echo \"Infrastructure files changed, running full link check\"\n"
-"fi\n"
-"scope() {\n"
-"  echo \"pages=$1\" >> $GITHUB_OUTPUT\n"
-"  if [ \"$INFRA\" = \"true\" ]; then\n"
-"    echo \"mode=full\" >> $GITHUB_OUTPUT\n"
-"  else\n"
-"    echo \"mode=$1\" >> $GITHUB_OUTPUT\n"
-"  fi\n"
-"}\n"
-"git fetch origin gh-pages --filter=blob:none 2>/dev/null || {\n"
-"  scope full\n"
-"  echo \"reason=fetch-failed\" >> $GITHUB_OUTPUT\n"
-"  echo \"Could not fetch gh-pages, running full link check\"\n"
-"  exit 0\n"
-"}\n"
-"BASE_COMMIT=\"${{ steps.infra.outputs.base_commit }}\"\n"
-"DEPLOYED=origin/gh-pages\n"
-"if [ -n \"$BASE_COMMIT\" ]; then\n"
-"  while read -r commit subject; do\n"
-"    source_sha=${subject#deploy: }\n"
-"    [[ $source_sha =~ ^[0-9a-f]{40}$ ]] || continue\n"
-"    if git merge-base --is-ancestor \"$source_sha\" \"$BASE_COMMIT\" 2>/dev/null; then\n"
-"      DEPLOYED=$commit\n"
-"      break\n"
-"    fi\n"
-"  done < <(git log origin/gh-pages --max-count=500 --format='%H %s')\n"
-"fi\n"
-"echo \"Comparing the built site with gh-pages commit $DEPLOYED (branch point $BASE_COMMIT)\"\n"
-"git worktree add --detach /tmp/gh-pages \"$DEPLOYED\" 2>/dev/null || {\n"
-"  scope full\n"
-"  echo \"reason=checkout-failed\" >> $GITHUB_OUTPUT\n"
-"  echo \"Could not check out gh-pages, running full link check\"\n"
-"  exit 0\n"
-"}\n"
-"git -C /tmp/gh-pages sparse-checkout set --no-cone '*.html'\n"
-"RSYNC_OUT=$(rsync -rcn --out-format='%n' \\\n"
-"  --include='*/' --include='*.html' --exclude='*' \\\n"
-"  target/roq/ /tmp/gh-pages/ 2>/dev/null) || {\n"
-"  scope full\n"
-"  echo \"reason=compare-failed\" >> $GITHUB_OUTPUT\n"
-"  echo \"Site comparison failed, running full link check\"\n"
-"  git worktree remove /tmp/gh-pages 2>/dev/null || true\n"
-"  exit 0\n"
-"}\n"
-"CHANGED=$(echo \"$RSYNC_OUT\" | grep '\\.html$' | grep -v '^version/main/' || true)\n"
-"NEW_TAGS=$(echo \"$CHANGED\" | sed -nE 's|^blog/tag/([^/]+)/index\\.html$|\\1|p' | while read -r tag; do\n"
-"  [ -e \"/tmp/gh-pages/blog/tag/$tag/index.html\" ] || echo \"$tag\"\n"
-"done)\n"
-"if [ -n \"$NEW_TAGS\" ]; then\n"
-"  echo \"New tags: $(echo $NEW_TAGS)\"\n"
-"  STRIP=()\n"
-"  for tag in $NEW_TAGS; do\n"
-"    STRIP+=(-e \"s#<a href=\\\"[^\\\"]*/blog/tag/${tag}/?\\\">[^<]*</a><br ?/?>##g\")\n"
-"  done\n"
-"  normalize() { sed -E \"${STRIP[@]}\" \"$1\" | tr -d '[:space:]'; }\n"
-"  REAL=\"\"\n"
-"  TAG_NOISE=0\n"
-"  while read -r f; do\n"
-"    if [ -e \"/tmp/gh-pages/$f\" ] && [ \"$(normalize \"/tmp/gh-pages/$f\")\" = \"$(normalize \"target/roq/$f\")\" ]; then\n"
-"      TAG_NOISE=$((TAG_NOISE + 1))\n"
-"    else\n"
-"      REAL+=\"$f\"$'\\n'\n"
-"    fi\n"
-"  done <<< \"$CHANGED\"\n"
-"  CHANGED=${REAL%$'\\n'}\n"
-"  echo \"new_tags=$(echo $NEW_TAGS | tr ' ' ',')\" >> $GITHUB_OUTPUT\n"
-"  echo \"tag_noise=$TAG_NOISE\" >> $GITHUB_OUTPUT\n"
-"  echo \"$TAG_NOISE page(s) changed only by the links to the new tags\"\n"
-"fi\n"
-"git worktree remove /tmp/gh-pages 2>/dev/null || true\n"
-"if [ -z \"$CHANGED\" ]; then\n"
-"  scope skip\n"
-"  echo \"No HTML files changed compared to the live site\"\n"
-"  exit 0\n"
-"fi\n"
-"COUNT=$(echo \"$CHANGED\" | wc -l | tr -d ' ')\n"
-"echo \"count=$COUNT\" >> $GITHUB_OUTPUT\n"
-"echo \"$COUNT changed HTML file(s)\"\n"
-"echo \"$CHANGED\" | sed 's|/[^/]*$||' | sort | uniq -c | sort -rn | head -20\n"
-"if [ \"$COUNT\" -gt 200 ]; then\n"
-"  scope full\n"
-"  echo \"More than 200 files changed, running full link check\"\n"
-"else\n"
-"  PATHS=$(echo \"$CHANGED\" | sed 's|index\\.html$||; s|^|/|' | tr '\\n' ',' | sed 's/,$//')\n"
-"  scope partial\n"
-"  echo \"paths=$PATHS\" >> $GITHUB_OUTPUT\n"
-"  LINK_PATHS=$(echo \"$PATHS\" | tr ',' '\\n' | grep -Ev '^/blog/page/([0-9]{2,}|[013-9])/$' | tr '\\n' ',' | sed 's/,$//')\n"
-"  echo \"link_paths=$LINK_PATHS\" >> $GITHUB_OUTPUT\n"
-"  echo \"Targeted check: $PATHS\"\n"
-"fi\n"
+msgid "./.github/actions/changed-pages"
+msgstr ""
+
+#. type: Hash Value: jobs build steps with base-commit
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ steps.infra.outputs.base-commit }}"
+msgstr ""
+
+#. type: Hash Value: jobs build steps with exclude
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "^version/main/"
+msgstr ""
+
+#. type: Hash Value: jobs build steps with link-exclude
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "^/blog/page/([0-9]{2,}|[013-9])/$"
+msgstr ""
+
+#. type: Hash Value: jobs build steps with new-page-link-markup
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "<a href=\"[^\"]*{page}/?\">[^<]*</a><br ?/?>"
+msgstr ""
+
+#. type: Hash Value: jobs build steps with new-page-links
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "^blog/tag/([^/]+)/index\\.html$"
+msgstr ""
+
+#. type: Hash Value: jobs build steps with output-file
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "target/changed-pages.json"
 msgstr ""
 
 #. type: Hash Value: jobs build steps name
@@ -352,60 +266,6 @@ msgstr ""
 #. type: Hash Value: jobs build steps name
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid "Store PR id"
-msgstr ""
-
-#. type: Hash Value: jobs build steps run
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "echo ${{ github.event.number }} > ./target/preview/pr-id.txt"
-msgstr ""
-
-#. type: Hash Value: jobs build steps env CHANGED_COUNT
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ steps.link_scope.outputs.count }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps env CHANGED_PATHS
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ steps.link_scope.outputs.paths }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps env INFRA
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ steps.link_scope.outputs.infra }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps env NEW_TAGS
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ steps.link_scope.outputs.new_tags }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps env PAGES_MODE
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ steps.link_scope.outputs.pages }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps env REASON
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ steps.link_scope.outputs.reason }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps env TAG_NOISE
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ steps.link_scope.outputs.tag_noise }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
 msgid "Store changed pages"
 msgstr ""
 
@@ -413,8 +273,8 @@ msgstr ""
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid ""
-"if [ -n \"$PAGES_MODE\" ]; then\n"
-"  printf '%s\\n%s\\n%s\\n%s\\n%s\\n%s\\n%s\\n' \"$PAGES_MODE\" \"$CHANGED_PATHS\" \"$CHANGED_COUNT\" \"$INFRA\" \"$REASON\" \"$NEW_TAGS\" \"$TAG_NOISE\" > ./target/preview/changed-pages.txt\n"
+"if [ -f target/changed-pages.json ]; then\n"
+"  cp target/changed-pages.json target/preview/changed-pages.json\n"
 "fi\n"
 msgstr ""
 
@@ -487,13 +347,13 @@ msgstr ""
 msgid "Publishing directory for PR preview"
 msgstr ""
 
-#. type: Hash Value: jobs build steps uses
+#. type: Hash Value: jobs html steps uses
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 msgstr ""
 
-#. type: Hash Value: jobs build steps with name
+#. type: Hash Value: jobs html steps with name
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "site"
@@ -520,135 +380,40 @@ msgstr ""
 #. type: Hash Value: jobs build steps name
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid "Cache jbang"
+msgid "Upload the complete site for Lighthouse and the link crawler"
 msgstr ""
 
-#. type: Hash Value: jobs build steps with key
+#. type: Hash Value: jobs checks steps with name
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid "${{ runner.os }}-jbang-${{ hashFiles('.github/workflows/build.yml') }}"
+msgid "complete-site"
 msgstr ""
 
 #. type: Hash Value: jobs build steps with path
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid "~/.jbang/cache"
-msgstr ""
-
-#. type: Hash Value: jobs build steps with restore-keys
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ runner.os }}-jbang-"
-msgstr ""
-
-#. type: Hash Value: jobs build steps uses
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "jbangdev/setup-jbang@main"
+msgid "./target/roq"
 msgstr ""
 
 #. type: Hash Value: jobs build steps name
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid "Start Java test server"
+msgid "Run smoke tests"
 msgstr ""
 
 #. type: Hash Value: jobs build steps run
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid ""
-"jbang trust add https://repo1.maven.org/maven2/io/quarkiverse/roq/quarkus-roq-cli/\n"
-"setsid jbang roq@quarkiverse/quarkus-roq serve target/roq/ -p 8090 > \"$RUNNER_TEMP/roq-serve.log\" 2>&1 &\n"
-"echo $! > \"$RUNNER_TEMP/roq-serve.pid\"\n"
-"curl -sf --retry 60 --retry-connrefused --retry-delay 2 -o /dev/null http://localhost:8090/ \\\n"
-"  || { cat \"$RUNNER_TEMP/roq-serve.log\"; exit 1; }\n"
+msgid "mvn -B test -Pfullsite -Dquarkus.test.profile=test,only-latest-guides"
 msgstr ""
 
-#. type: Hash Value: jobs build steps env LHCI_GITHUB_APP_TOKEN
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "${{ secrets.LHCI_GITHUB_APP_TOKEN }}"
-msgstr ""
-
-#. type: Hash Value: jobs build steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "Run Lighthouse CI"
-msgstr ""
-
-#. type: Hash Value: jobs build steps run
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid ""
-"npm ci\n"
-"URLS=\"\"\n"
-"if [ \"${{ steps.link_scope.outputs.mode }}\" = \"partial\" ]; then\n"
-"  IFS=',' read -ra PATHS <<< \"${{ steps.link_scope.outputs.link_paths }}\"\n"
-"  for p in \"${PATHS[@]:0:5}\"; do\n"
-"    URLS=\"$URLS --collect.url=http://localhost:8090${p}\"\n"
-"  done\n"
-"else\n"
-"  URLS=\"--collect.url=http://localhost:8090/ --collect.url=http://localhost:8090/guides/ --collect.url=http://localhost:8090/blog/\"\n"
-"fi\n"
-"npx lhci autorun $URLS\n"
-msgstr ""
-
-#. type: Hash Value: jobs build steps if
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "always() && steps.link_scope.outputs.mode != 'skip'"
-msgstr ""
-
-#. type: Hash Value: jobs build steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "Stop Java test server"
-msgstr ""
-
-#. type: Hash Value: jobs build steps run
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid ""
-"if [ -f \"$RUNNER_TEMP/roq-serve.pid\" ]; then\n"
-"  kill -- \"-$(cat \"$RUNNER_TEMP/roq-serve.pid\")\" 2>/dev/null || true\n"
-"fi\n"
-msgstr ""
-
-#. type: Hash Value: jobs build steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "Run link crawler"
-msgstr ""
-
-#. type: Hash Value: jobs build steps run
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid ""
-"CHANGED_PATHS_ARG=\"\"\n"
-"if [ \"${{ steps.link_scope.outputs.mode }}\" = \"partial\" ]; then\n"
-"  CHANGED_PATHS_ARG=\"-Dtest.crawl.changed-paths=${{ steps.link_scope.outputs.link_paths }}\"\n"
-"fi\n"
-"EXCLUDE_ARG=\"-Dtest.crawl.exclude-paths=/version/2,/version/3,/version/4,/version/5,/version/main\"\n"
-"if [ \"${{ steps.infra.outputs.include_versions }}\" = \"true\" ]; then\n"
-"  EXCLUDE_ARG=\"\"\n"
-"fi\n"
-"PROFILE_ARG=\"\"\n"
-"if [ \"${{ steps.infra.outputs.include_versions }}\" != \"true\" ]; then\n"
-"  PROFILE_ARG=\"-Dquarkus.test.profile=test,only-latest-guides\"\n"
-"fi\n"
-"mvn -B test -Pe2e $PROFILE_ARG \\\n"
-"  -Dtest.crawl.check-external=false \\\n"
-"  $EXCLUDE_ARG \\\n"
-"  $CHANGED_PATHS_ARG\n"
-msgstr ""
-
-#. type: Hash Value: jobs build-report if
+#. type: Hash Value: jobs html steps if
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "always()"
 msgstr ""
 
-#. type: Hash Value: jobs build steps name
+#. type: Hash Value: jobs checks steps name
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "Upload build reports"
@@ -666,60 +431,22 @@ msgstr ""
 msgid ""
 "target/*-reports/TEST-*.xml\n"
 "target/build-report.json\n"
-".lighthouseci/\n"
 "README.md\n"
 msgstr ""
 
-#. type: Hash Value: jobs build steps with retention-days
+#. type: Hash Value: jobs checks steps with retention-days
 #: .github/workflows/build.yml:1
 #, fuzzy, no-wrap
 msgid "2"
 msgstr "2"
 
-#. type: Hash Value: jobs build steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "Lighthouse report"
-msgstr ""
-
-#. type: Hash Value: jobs build steps run
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid ""
-"{\n"
-"  echo \"### Lighthouse Results\"\n"
-"  echo \"\"\n"
-"  echo \"| Page | Performance | Accessibility | Best Practices | SEO | Report |\"\n"
-"  echo \"|------|:----------:|:------------:|:--------------:|:---:|--------|\"\n"
-"  for f in .lighthouseci/lhr-*.json; do\n"
-"    [ -f \"$f\" ] || continue\n"
-"    url=$(jq -r '.requestedUrl' \"$f\")\n"
-"    path=$(echo \"$url\" | sed 's|http://[^/]*||')\n"
-"    perf=$(jq '.categories.performance.score // 0' \"$f\" | awk '{printf \"%d\", $1 * 100}')\n"
-"    a11y=$(jq '.categories.accessibility.score // 0' \"$f\" | awk '{printf \"%d\", $1 * 100}')\n"
-"    bp=$(jq '.categories[\"best-practices\"].score // 0' \"$f\" | awk '{printf \"%d\", $1 * 100}')\n"
-"    seo=$(jq '.categories.seo.score // 0' \"$f\" | awk '{printf \"%d\", $1 * 100}')\n"
-"    perf_icon=$( [ \"$perf\" -ge 90 ] && echo \":green_circle:\" || ( [ \"$perf\" -ge 50 ] && echo \":orange_circle:\" || echo \":red_circle:\" ) )\n"
-"    a11y_icon=$( [ \"$a11y\" -ge 90 ] && echo \":green_circle:\" || ( [ \"$a11y\" -ge 50 ] && echo \":orange_circle:\" || echo \":red_circle:\" ) )\n"
-"    bp_icon=$( [ \"$bp\" -ge 90 ] && echo \":green_circle:\" || ( [ \"$bp\" -ge 50 ] && echo \":orange_circle:\" || echo \":red_circle:\" ) )\n"
-"    seo_icon=$( [ \"$seo\" -ge 90 ] && echo \":green_circle:\" || ( [ \"$seo\" -ge 50 ] && echo \":orange_circle:\" || echo \":red_circle:\" ) )\n"
-"    link=\"\"\n"
-"    if [ -f .lighthouseci/links.json ]; then\n"
-"      report_url=$(jq -r --arg u \"$url\" '.[$u] // empty' .lighthouseci/links.json)\n"
-"      [ -n \"$report_url\" ] && link=\"[Full report](${report_url})\"\n"
-"    fi\n"
-"    echo \"| \\`${path:-/}\\` | ${perf_icon} ${perf} | ${a11y_icon} ${a11y} | ${bp_icon} ${bp} | ${seo_icon} ${seo} | ${link} |\"\n"
-"  done\n"
-"} >> \"$GITHUB_STEP_SUMMARY\"\n"
-msgstr ""
-
-#. type: Hash Value: jobs build steps name
+#. type: Hash Value: jobs checks steps name
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "Test report"
 msgstr ""
 
-#. type: Hash Value: jobs build steps run
+#. type: Hash Value: jobs checks steps run
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid ""
@@ -743,38 +470,25 @@ msgid ""
 "} >> \"$GITHUB_STEP_SUMMARY\"\n"
 msgstr ""
 
-#. type: Hash Value: jobs build steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "Link crawler report"
-msgstr ""
-
-#. type: Hash Value: jobs build steps run
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid ""
-"if [ -f target/crawl-summary.txt ]; then\n"
-"  {\n"
-"    echo \"### Link Crawler\"\n"
-"    echo \"\"\n"
-"    cat target/crawl-summary.txt\n"
-"  } >> \"$GITHUB_STEP_SUMMARY\"\n"
-"fi\n"
-msgstr ""
-
 #. type: Hash Value: jobs build-report name
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "Build report"
 msgstr ""
 
-#. type: Array Element: jobs build-report needs
+#. type: Hash Value: jobs html needs
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "build"
 msgstr ""
 
-#. type: Hash Value: jobs build-report steps uses
+#. type: Array Element: jobs build-report needs
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "checks"
+msgstr ""
+
+#. type: Hash Value: jobs html steps uses
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
@@ -816,6 +530,329 @@ msgstr ""
 msgid "${{ secrets.GITHUB_TOKEN }}"
 msgstr ""
 
+#. type: Hash Value: jobs checks if
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "needs.build.outputs.link_mode != 'skip'"
+msgstr ""
+
+#. type: Hash Value: jobs checks name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Lighthouse and links"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Cache npm packages"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with key
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with path
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "~/.npm"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with restore-keys
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ runner.os }}-npm-"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Download the complete site"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with path
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "target/roq"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Cache jbang"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with key
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ runner.os }}-jbang-${{ hashFiles('.github/workflows/build.yml') }}"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with path
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "~/.jbang/cache"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with restore-keys
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ runner.os }}-jbang-"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps uses
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "jbangdev/setup-jbang@main"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Start Java test server"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps run
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid ""
+"jbang trust add https://repo1.maven.org/maven2/io/quarkiverse/roq/quarkus-roq-cli/\n"
+"setsid jbang roq@quarkiverse/quarkus-roq serve target/roq/ -p 8090 > \"$RUNNER_TEMP/roq-serve.log\" 2>&1 &\n"
+"echo $! > \"$RUNNER_TEMP/roq-serve.pid\"\n"
+"curl -sf --retry 60 --retry-connrefused --retry-delay 2 -o /dev/null http://localhost:8090/ \\\n"
+"  || { cat \"$RUNNER_TEMP/roq-serve.log\"; exit 1; }\n"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps env LHCI_GITHUB_APP_TOKEN
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ secrets.LHCI_GITHUB_APP_TOKEN }}"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Run Lighthouse CI"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps run
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid ""
+"npm ci\n"
+"URLS=\"\"\n"
+"if [ \"${{ needs.build.outputs.link_mode }}\" = \"partial\" ]; then\n"
+"  IFS=',' read -ra PATHS <<< \"${{ needs.build.outputs.link_paths }}\"\n"
+"  for p in \"${PATHS[@]:0:5}\"; do\n"
+"    URLS=\"$URLS --collect.url=http://localhost:8090${p}\"\n"
+"  done\n"
+"else\n"
+"  URLS=\"--collect.url=http://localhost:8090/ --collect.url=http://localhost:8090/guides/ --collect.url=http://localhost:8090/blog/\"\n"
+"fi\n"
+"npx lhci autorun $URLS\n"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Run link crawler"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps run
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid ""
+"CHANGED_PATHS_ARG=\"\"\n"
+"if [ \"${{ needs.build.outputs.link_mode }}\" = \"partial\" ]; then\n"
+"  CHANGED_PATHS_ARG=\"-Dtest.crawl.changed-paths=${{ needs.build.outputs.link_paths }}\"\n"
+"fi\n"
+"EXCLUDE_ARG=\"-Dtest.crawl.exclude-paths=/version/2,/version/3,/version/4,/version/5,/version/main\"\n"
+"if [ \"${{ needs.build.outputs.include_versions }}\" = \"true\" ]; then\n"
+"  EXCLUDE_ARG=\"\"\n"
+"fi\n"
+"mvn -B test -Pe2e -Dtest.url=http://localhost:8090 \\\n"
+"  -Dtest.crawl.check-external=false \\\n"
+"  $EXCLUDE_ARG \\\n"
+"  $CHANGED_PATHS_ARG\n"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Stop Java test server"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps run
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid ""
+"if [ -f \"$RUNNER_TEMP/roq-serve.pid\" ]; then\n"
+"  kill -- \"-$(cat \"$RUNNER_TEMP/roq-serve.pid\")\" 2>/dev/null || true\n"
+"fi\n"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "build-reports-${{ github.run_attempt }}-Checks"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps with path
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid ""
+"target/*-reports/TEST-*.xml\n"
+"target/build-report.json\n"
+".lighthouseci/\n"
+"README.md\n"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Lighthouse report"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps run
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid ""
+"{\n"
+"  echo \"### Lighthouse Results\"\n"
+"  echo \"\"\n"
+"  echo \"| Page | Performance | Accessibility | Best Practices | SEO | Report |\"\n"
+"  echo \"|------|:----------:|:------------:|:--------------:|:---:|--------|\"\n"
+"  for f in .lighthouseci/lhr-*.json; do\n"
+"    [ -f \"$f\" ] || continue\n"
+"    url=$(jq -r '.requestedUrl' \"$f\")\n"
+"    path=$(echo \"$url\" | sed 's|http://[^/]*||')\n"
+"    perf=$(jq '.categories.performance.score // 0' \"$f\" | awk '{printf \"%d\", $1 * 100}')\n"
+"    a11y=$(jq '.categories.accessibility.score // 0' \"$f\" | awk '{printf \"%d\", $1 * 100}')\n"
+"    bp=$(jq '.categories[\"best-practices\"].score // 0' \"$f\" | awk '{printf \"%d\", $1 * 100}')\n"
+"    seo=$(jq '.categories.seo.score // 0' \"$f\" | awk '{printf \"%d\", $1 * 100}')\n"
+"    perf_icon=$( [ \"$perf\" -ge 90 ] && echo \":green_circle:\" || ( [ \"$perf\" -ge 50 ] && echo \":orange_circle:\" || echo \":red_circle:\" ) )\n"
+"    a11y_icon=$( [ \"$a11y\" -ge 90 ] && echo \":green_circle:\" || ( [ \"$a11y\" -ge 50 ] && echo \":orange_circle:\" || echo \":red_circle:\" ) )\n"
+"    bp_icon=$( [ \"$bp\" -ge 90 ] && echo \":green_circle:\" || ( [ \"$bp\" -ge 50 ] && echo \":orange_circle:\" || echo \":red_circle:\" ) )\n"
+"    seo_icon=$( [ \"$seo\" -ge 90 ] && echo \":green_circle:\" || ( [ \"$seo\" -ge 50 ] && echo \":orange_circle:\" || echo \":red_circle:\" ) )\n"
+"    link=\"\"\n"
+"    if [ -f .lighthouseci/links.json ]; then\n"
+"      report_url=$(jq -r --arg u \"$url\" '.[$u] // empty' .lighthouseci/links.json)\n"
+"      [ -n \"$report_url\" ] && link=\"[Full report](${report_url})\"\n"
+"    fi\n"
+"    echo \"| \\`${path:-/}\\` | ${perf_icon} ${perf} | ${a11y_icon} ${a11y} | ${bp_icon} ${bp} | ${seo_icon} ${seo} | ${link} |\"\n"
+"  done\n"
+"} >> \"$GITHUB_STEP_SUMMARY\"\n"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Link crawler report"
+msgstr ""
+
+#. type: Hash Value: jobs checks steps run
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid ""
+"if [ -f target/crawl-summary.txt ]; then\n"
+"  {\n"
+"    echo \"### Link Crawler\"\n"
+"    echo \"\"\n"
+"    cat target/crawl-summary.txt\n"
+"  } >> \"$GITHUB_STEP_SUMMARY\"\n"
+"fi\n"
+msgstr ""
+
+#. type: Hash Value: jobs html name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Check HTML"
+msgstr ""
+
+#. type: Hash Value: jobs html steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Get the HTML checker"
+msgstr ""
+
+#. type: Hash Value: jobs html steps run
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "mvn -B -q dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=\"$RUNNER_TEMP/vnu.classpath\""
+msgstr ""
+
+#. type: Hash Value: jobs html steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Download the site"
+msgstr ""
+
+#. type: Hash Value: jobs html steps with path
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "generated-site"
+msgstr ""
+
+#. type: Hash Value: jobs html steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Validate the generated HTML"
+msgstr ""
+
+#. type: Hash Value: jobs html steps run
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid ""
+"mapfile -d '' pages < <(find generated-site -name '*.html' \\\n"
+"  -not -path 'generated-site/newsletter/*' -not -path 'generated-site/version/*' \\\n"
+"  -not -path 'generated-site/guides/*/*' -print0 | sort -z)\n"
+"echo \"Validating ${#pages[@]} pages\"\n"
+"java -cp \"$(cat \"$RUNNER_TEMP/vnu.classpath\")\" nu.validator.client.SimpleCommandLineValidator \\\n"
+"  --errors-only --format json \\\n"
+"  --filterpattern '.*follows the heading .*, skipping .* heading level.*' \\\n"
+"  \"${pages[@]}\" 2> \"$RUNNER_TEMP/html-validation.json\" || true\n"
+"set -o pipefail\n"
+"report() {\n"
+"  jq -r --arg site generated-site --arg mode \"$1\" --rawfile baseline .github/html-validation-baseline.txt \\\n"
+"    -f .github/scripts/html-validation-report.jq \"$RUNNER_TEMP/html-validation.json\"\n"
+"}\n"
+"report log\n"
+"report summary | tee -a \"$GITHUB_STEP_SUMMARY\"\n"
+"[ \"$(report count-new)\" -eq 0 ]\n"
+msgstr ""
+
+#. type: Hash Value: jobs html steps name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "Upload the validation results"
+msgstr ""
+
+#. type: Hash Value: jobs html steps with if-no-files-found
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "ignore"
+msgstr ""
+
+#. type: Hash Value: jobs html steps with name
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "html-validation"
+msgstr ""
+
+#. type: Hash Value: jobs html steps with path
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "${{ runner.temp }}/html-validation.json"
+msgstr ""
+
+#. type: Hash Value: jobs html steps with retention-days
+#: .github/workflows/build.yml:1
+#, no-wrap
+msgid "7"
+msgstr ""
+
 #. type: Hash Value: jobs theme name
 #: .github/workflows/build.yml:1
 #, fuzzy, no-wrap
@@ -837,31 +874,19 @@ msgstr ""
 #. type: Hash Value: jobs theme steps name
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid "Build the example site with the packaged theme"
+msgid "Test the example site with the packaged theme"
 msgstr ""
 
 #. type: Hash Value: jobs theme steps run
 #: .github/workflows/build.yml:1
 #, no-wrap
-msgid "QUARKUS_ROQ_GENERATOR_BATCH=true mvn -B package quarkus:run -DskipTests"
+msgid "mvn -B test"
 msgstr ""
 
 #. type: Hash Value: jobs theme steps working-directory
 #: .github/workflows/build.yml:1
 #, no-wrap
 msgid "theme/example-minimal-site"
-msgstr ""
-
-#. type: Hash Value: jobs theme steps name
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "Check the example site"
-msgstr ""
-
-#. type: Hash Value: jobs theme steps run
-#: .github/workflows/build.yml:1
-#, no-wrap
-msgid "theme/example-minimal-site/verify.sh theme/example-minimal-site/target/roq"
 msgstr ""
 
 #. type: Array Element: on pull_request types
